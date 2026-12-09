@@ -644,6 +644,82 @@
                 </div>
             </li>
 
+            <!-- User Account Summary -->
+            <li class="designer-nav-item">
+                <a href="#"
+                    class="designer-nav-link flyout-toggle-btn {{ request()->routeIs('user_account_summary.*') ? 'active' : '' }}">
+                    <i data-lucide="user-check" class="nav-item-icon"></i>
+                    <span style="flex: 1;">User Account Summary</span>
+                    <i data-lucide="chevron-right" class="nav-chevron"></i>
+                </a>
+
+                <!-- User Account Summary Flyout Panel -->
+                <div class="designer-flyout-panel flyout-sm">
+                    <div class="designer-flyout-box">
+                        <div class="flyout-header">
+                            <h3>User Account Summary</h3>
+                            <p>Select an option below</p>
+                        </div>
+
+                        <!-- Category: Profile -->
+                        <div>
+                            <div class="flyout-category-title">
+                                <i data-lucide="user" class="icon-blue"></i>
+                                <h4>Profile</h4>
+                            </div>
+                            <ul class="flyout-links-list">
+                                <li><a href="{{ route('user_account_summary.profile_info') }}"
+                                        class="{{ request()->routeIs('user_account_summary.index') || request()->routeIs('user_account_summary.profile_info') ? 'text-white fw-bold' : '' }}">Profile Info</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Category: Attendance -->
+                        <div>
+                            <div class="flyout-category-title">
+                                <i data-lucide="calendar-check" class="icon-blue"></i>
+                                <h4>Attendance</h4>
+                            </div>
+                            <ul class="flyout-links-list">
+                                <li><a href="{{ route('user_account_summary.attendance') }}"
+                                        class="{{ request()->routeIs('user_account_summary.attendance') ? 'text-white fw-bold' : '' }}">Attendance</a></li>
+                                <li><a href="{{ route('user_account_summary.mark_attendance') }}"
+                                        class="{{ request()->routeIs('user_account_summary.mark_attendance') ? 'text-white fw-bold' : '' }}">Mark Attendance</a></li>
+                                <li><a href="{{ route('user_account_summary.time_sheet') }}"
+                                        class="{{ request()->routeIs('user_account_summary.time_sheet') ? 'text-white fw-bold' : '' }}">Time Sheet</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Category: Leave -->
+                        <div>
+                            <div class="flyout-category-title">
+                                <i data-lucide="calendar-days" class="icon-blue"></i>
+                                <h4>Leave</h4>
+                            </div>
+                            <ul class="flyout-links-list">
+                                <li><a href="{{ route('user_account_summary.leave_info') }}"
+                                        class="{{ request()->routeIs('user_account_summary.leave_info') ? 'text-white fw-bold' : '' }}">Leave Info</a></li>
+                                <li><a href="{{ route('user_account_summary.leave_approval') }}"
+                                        class="{{ request()->routeIs('user_account_summary.leave_approval') ? 'text-white fw-bold' : '' }}">Leave Approval</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Category: Salary -->
+                        <div>
+                            <div class="flyout-category-title">
+                                <i data-lucide="wallet" class="icon-blue"></i>
+                                <h4>Salary</h4>
+                            </div>
+                            <ul class="flyout-links-list">
+                                <li><a href="{{ route('user_account_summary.salary_advance') }}"
+                                        class="{{ request()->routeIs('user_account_summary.salary_advance') ? 'text-white fw-bold' : '' }}">Salary Advance</a></li>
+                                <li><a href="{{ route('user_account_summary.salary_slips') }}"
+                                        class="{{ request()->routeIs('user_account_summary.salary_slips') ? 'text-white fw-bold' : '' }}">Salary Slips</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
             <!--  User Account  -->
             <li class="designer-nav-item">
                 <a href="#"
