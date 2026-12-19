@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceLeave\AttendanceInformation\AttendanceController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceLeave\AttendanceInformation\FingerprintDeviceController;
 use App\Http\Controllers\AttendanceLeave\AttendanceInformation\FingerprintUserController;
@@ -31,8 +32,12 @@ Route::prefix('attendance_leave/attendanceinformation')->name('attendance_leave.
     Route::delete('fingerprint_user/{fingerprintUser}', [FingerprintUserController::class, 'destroy'])->name('fingerprint_user.destroy');
 });
 
+
+Route::get('/attendance_add_edit', [AttendanceController::class, 'index'])->name('attendance_add_edit');
+Route::get('/attendance_add_edit/datalist', [AttendanceController::class, 'datatable_list'])->name('attendance_datatables');
+
+
 Route::get('/attendance_sync', fn() => view('attendance_leave/attendanceinformation/attendance_sync'))->name('attendance_sync');
-Route::get('/attendance_add_edit', fn() => view('attendance_leave/attendanceinformation/attendance_add_edit'))->name('attendance_add_edit');
 Route::get('/late_attendance_mark', fn() => view('attendance_leave/attendanceinformation/late_attendance_mark'))->name('late_attendance_mark');
 Route::get('/late_attendance_approve', fn() => view('attendance_leave/attendanceinformation/late_attendance_approve'))->name('late_attendance_approve');
 Route::get('/approved_late_attendance', fn() => view('attendance_leave/attendanceinformation/approved_late_attendance'))->name('approved_late_attendance');

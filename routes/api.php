@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AttendanceLeave\AttendanceInformation\AttendanceSyncAPIController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,3 +54,7 @@ Route::post('/legacy-login', function(Request $request) {
         ], 500);
     }
 });
+
+
+Route::post('/attendancesyncAPI', [AttendanceSyncAPIController::class, 'index']) ->name('attendancesyncAPI');
+

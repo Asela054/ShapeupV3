@@ -52,7 +52,7 @@
 							<table class="table align-middle table-row-dashed fs-6 gy-5" id="attendance_add_editTable">
 								<thead>
 									<tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-										<th>Employee ID</th>
+										<th>EMP ID</th>
 										<th>Name</th>
 										<th>Date</th>
 										<th>Check In</th>
@@ -423,7 +423,7 @@
 				processing: true,
 				serverSide: true,
 				ajax: {
-					url: "{{ route('attendance_add_edit') }}",
+					url: "{{ route('attendance_datatables') }}",
 					data: function (d) {
 						d.filter_company_id = $('#filter_company_id').val();
 						d.filter_department_id = $('#filter_department_id').val();
