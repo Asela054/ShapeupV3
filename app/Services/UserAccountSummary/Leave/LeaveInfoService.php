@@ -5,6 +5,9 @@ namespace App\Services\UserAccountSummary\Leave;
 use App\Models\AttendanceLeave\Leave;
 use App\Models\AttendanceLeave\LeaveType;
 use App\Models\EmpDetail\Employee;
+use App\Models\Organization\Company;
+use App\Models\Organization\JobCategory;
+use App\Models\User;
 use App\Services\UserAccountSummary\Profile\ProfileInfoService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +42,8 @@ class LeaveInfoService
     {
         $isSuperAdmin = $this->isSuperAdmin($user);
         $currentEmpId = $this->currentEmpId($user);
+        $departmentRelation = $this->getDepartmentRelation();
+        $departmentColumn = $departmentRelation ? $departmentRelation . '.name' : '';
 
         $employees = Employee::where('deleted', 0)
             ->orderBy('emp_name_with_initial')
@@ -50,33 +55,30 @@ class LeaveInfoService
         $leaveTypes = LeaveType::orderBy('id')
             ->get(['id', 'leave_type']);
 
-        return compact('employees', 'coveringEmployees', 'leaveTypes', 'isSuperAdmin', 'currentEmpId');
+        return compact('employees', 'coveringEmployees', 'leaveTypes', 'isSuperAdmin', 'currentEmpId', 'departmentColumn');
+    }
+
+    public function getDepartmentRelation(): ?string
+    {
+        if (Schema::hasTable('departments') && Schema::hasTable('employee_employment_details')) {
+            return 'employee.employmentDetail.department';
+        }
+
+        if (Schema::hasTable('departments') && Schema::hasColumn('employees', 'emp_department')) {
+            return 'employee.department';
+        }
+
+        return null;
     }
 
     public function getDataTableQuery(array $filters, $user): Builder
     {
-        $deptSelect = DB::raw("'-' as department_name");
-
-        $query = Leave::query()
-            ->leftJoin('employees as emp', 'leaves.emp_id', '=', 'emp.emp_id')
-            ->leftJoin('leave_types as lt', 'leaves.leave_type', '=', 'lt.id');
-
-        if (Schema::hasTable('departments') && Schema::hasTable('employee_employment_details')) {
-            $query->leftJoin('employee_employment_details as eed', 'emp.id', '=', 'eed.emp_id')
-                ->leftJoin('departments as dept', 'eed.emp_department', '=', 'dept.id');
-            $deptSelect = 'dept.name as department_name';
-        } elseif (Schema::hasTable('departments') && Schema::hasColumn('employees', 'emp_department')) {
-            $query->leftJoin('departments as dept', 'emp.emp_department', '=', 'dept.id');
-            $deptSelect = 'dept.name as department_name';
+        $relations = ['employee', 'leaveType'];
+        if ($departmentRelation = $this->getDepartmentRelation()) {
+            $relations[] = $departmentRelation;
         }
 
-        $query->select(
-            'leaves.*',
-            'emp.emp_name_with_initial',
-            'emp.calling_name',
-            $deptSelect,
-            'lt.leave_type as leave_type_name'
-        )->orderByDesc('leaves.id');
+        $query = Leave::with($relations)->orderByDesc('leaves.id');
 
         if ($this->isSuperAdmin($user)) {
             if (!empty($filters['emp_id'])) {
@@ -98,7 +100,7 @@ class LeaveInfoService
         }
 
         if (Schema::hasTable('employee_employment_details')) {
-            $person = DB::table('employee_employment_details')->where('emp_id', $employee->id)->value('leave_approve_person');
+            $person = $employee->employmentDetail?->leave_approve_person;
             if ($person) {
                 return (string) $person;
             }
@@ -112,16 +114,16 @@ class LeaveInfoService
         $employee = Employee::where('emp_id', $empId)->first();
 
         $empDetail = ($employee && Schema::hasTable('employee_employment_details'))
-            ? DB::table('employee_employment_details')->where('emp_id', $employee->id)->first()
+            ? $employee->employmentDetail
             : null;
 
         $empLeaveDetail = ($employee && Schema::hasTable('employee_leave_details'))
-            ? DB::table('employee_leave_details')->where('emp_id', $employee->id)->first()
+            ? $employee->leaveDetail
             : null;
 
         $jobCategoryId = $empDetail->job_category_id ?? ($employee->job_category_id ?? null);
         $jobCategory = ($jobCategoryId && Schema::hasTable('job_categories'))
-            ? DB::table('job_categories')->where('id', $jobCategoryId)->first()
+            ? JobCategory::find($jobCategoryId)
             : null;
 
         $leaveDetailsMap = [];
@@ -160,18 +162,17 @@ class LeaveInfoService
         $yearStart = Carbon::now()->startOfYear()->toDateString();
         $yearEnd   = Carbon::now()->endOfYear()->toDateString();
 
-        $takenRows = DB::table('leaves')
-            ->leftJoin('leave_types', 'leaves.leave_type', '=', 'leave_types.id')
+        $takenRows = Leave::with('leaveType')
             ->where('leaves.emp_id', $empId)
             ->whereIn('leaves.status', ['Approved', '1'])
             ->whereBetween('leaves.leave_from', [$yearStart, $yearEnd])
-            ->select('leaves.leave_type', 'leave_types.leave_type as leave_type_name', DB::raw('SUM(leaves.no_of_days) as total_days'))
-            ->groupBy('leaves.leave_type', 'leave_types.leave_type')
+            ->select('leaves.leave_type', DB::raw('SUM(leaves.no_of_days) as total_days'))
+            ->groupBy('leaves.leave_type')
             ->get();
 
         $taken = ['annual' => 0.0, 'casual' => 0.0, 'medical' => 0.0];
         foreach ($takenRows as $row) {
-            $name = strtolower($row->leave_type_name ?? '');
+            $name = strtolower($row->leaveType?->leave_type ?? '');
             if (str_contains($name, 'annual') || (string) $row->leave_type === '1') {
                 $taken['annual'] += (float) $row->total_days;
             } elseif (str_contains($name, 'casual') || (string) $row->leave_type === '2') {
@@ -229,7 +230,7 @@ class LeaveInfoService
         $ctx = app(ProfileInfoService::class)->getEmployeeContext($leave->employee);
 
         $companyName = $ctx['company']
-            ?? (Schema::hasTable('companies') ? DB::table('companies')->value('name') : null)
+            ?? (Schema::hasTable('companies') ? Company::query()->value('name') : null)
             ?? '';
 
         $splitDate = function ($date): array {
@@ -251,7 +252,7 @@ class LeaveInfoService
         };
 
         $updatedById = $leave->approve_02_by ?: $leave->approve_01_by;
-        $updatedBy   = $updatedById ? DB::table('users')->where('id', $updatedById)->value('name') : null;
+        $updatedBy   = $updatedById ? User::query()->where('id', $updatedById)->value('name') : null;
 
         return [
             'leave'          => $leave,

@@ -232,8 +232,8 @@
                 },
                 columns: [
                     { data: 'id', name: 'leaves.id' },
-                    { data: 'employee', name: 'emp.emp_name_with_initial' },
-                    { data: 'department', name: 'department_name', searchable: false },
+                    { data: 'employee', name: 'employee.emp_name_with_initial' },
+                    { data: 'department', name: @json($departmentColumn), searchable: false, orderable: @json((bool) $departmentColumn) },
                     { data: 'request_leave', name: 'leaves.half_short', searchable: false },
                     { data: 'leave_from', name: 'leaves.leave_from' },
                     { data: 'leave_to', name: 'leaves.leave_to' },
@@ -246,7 +246,7 @@
                             return `<span class="badge ${cls}">${data}</span>`;
                         }
                     },
-                    { data: 'leave_type_name', name: 'lt.leave_type' },
+                    { data: 'leave_type_name', name: 'leaveType.leave_type' },
                     { data: 'approved_leave', name: 'approved_leave', orderable: false, searchable: false },
                     {
                         data: 'leave_approve_status',

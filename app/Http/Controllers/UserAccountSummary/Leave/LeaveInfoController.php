@@ -8,7 +8,6 @@ use App\Services\UserAccountSummary\Leave\LeaveInfoService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\Facades\DataTables;
 
 class LeaveInfoController extends Controller
@@ -32,6 +31,7 @@ class LeaveInfoController extends Controller
     public function data(Request $request)
     {
         $query = $this->service->getDataTableQuery($request->only(['emp_id']), $request->user());
+        $departmentRelation = $this->service->getDepartmentRelation();
         $dayType = fn ($row) => match ((float) $row->half_short) {
             1.0     => 'Full Day',
             0.5     => 'Half Day',
@@ -40,11 +40,15 @@ class LeaveInfoController extends Controller
         };
 
         return DataTables::of($query)
-            ->addColumn('employee', fn ($row) => trim(($row->emp_name_with_initial ?? '-') . ($row->calling_name ? ' - ' . $row->calling_name : '')))
-            ->addColumn('department', fn ($row) => $row->department_name ?? '-')
+            ->addColumn('employee', fn ($row) => trim(($row->employee->emp_name_with_initial ?? '-') . ($row->employee?->calling_name ? ' - ' . $row->employee->calling_name : '')))
+            ->addColumn('department', fn ($row) => match ($departmentRelation) {
+                'employee.employmentDetail.department' => $row->employee?->employmentDetail?->department?->name ?? '-',
+                'employee.department' => $row->employee?->department?->name ?? '-',
+                default => '-',
+            })
             ->addColumn('request_leave', $dayType)
             ->addColumn('approve_status', fn ($row) => ((int) $row->approve_01 === 1 || $row->status === 'Approved') ? 'Approved' : 'Not Approved')
-            ->addColumn('leave_type_name', fn ($row) => $row->leave_type_name ?? $row->leave_type ?? '-')
+            ->addColumn('leave_type_name', fn ($row) => $row->leaveType?->leave_type ?? $row->leave_type ?? '-')
             ->addColumn('approved_leave', fn ($row) => ((int) $row->approve_01 === 1 || $row->status === 'Approved') ? $dayType($row) : '-')
             ->addColumn('leave_approve_status', fn ($row) => $row->status ?? 'Pending')
             ->make(true);

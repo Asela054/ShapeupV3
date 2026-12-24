@@ -3,6 +3,12 @@
 namespace App\Services\UserAccountSummary\Profile;
 
 use App\Models\EmpDetail\Employee;
+use App\Models\EmpMaster\EmploymentStatus;
+use App\Models\EmpMaster\JobTitle;
+use App\Models\Organization\Branch;
+use App\Models\Organization\Company;
+use App\Models\Organization\Department;
+use App\Models\Organization\JobCategory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -26,9 +32,9 @@ class ProfileInfoService
             return [];
         }
 
-        $personal   = Schema::hasTable('employee_personal_details') ? DB::table('employee_personal_details')->where('emp_id', $employee->id)->first() : null;
-        $contact    = Schema::hasTable('employee_contact_details') ? DB::table('employee_contact_details')->where('emp_id', $employee->id)->first() : null;
-        $employment = Schema::hasTable('employee_employment_details') ? DB::table('employee_employment_details')->where('emp_id', $employee->id)->first() : null;
+        $personal   = Schema::hasTable('employee_personal_details') ? $employee->personalDetail : null;
+        $contact    = Schema::hasTable('employee_contact_details') ? $employee->contactDetail : null;
+        $employment = Schema::hasTable('employee_employment_details') ? $employee->employmentDetail : null;
 
         $companyId    = $employment->emp_company ?? ($employee->emp_company ?? null);
         $locationId   = $employment->emp_location ?? ($employee->emp_location ?? null);
@@ -37,13 +43,13 @@ class ProfileInfoService
         $jobTitleId   = $employment->emp_job_title ?? ($employee->emp_job_code ?? ($employee->emp_job_title ?? null));
         $jobCatId     = $employment->job_category_id ?? ($employee->job_category_id ?? ($employee->work_category_id ?? null));
 
-        $company     = ($companyId && Schema::hasTable('companies')) ? DB::table('companies')->where('id', $companyId)->value('name') : null;
-        $location    = ($locationId && Schema::hasTable('branches')) ? DB::table('branches')->where('id', $locationId)->value('location') : null;
-        $department  = ($departmentId && Schema::hasTable('departments')) ? DB::table('departments')->where('id', $departmentId)->value('name') : null;
+        $company     = ($companyId && Schema::hasTable('companies')) ? Company::find($companyId)?->name : null;
+        $location    = ($locationId && Schema::hasTable('branches')) ? Branch::find($locationId)?->location : null;
+        $department  = ($departmentId && Schema::hasTable('departments')) ? Department::find($departmentId)?->name : null;
         $section     = ($sectionId && Schema::hasTable('sections')) ? DB::table('sections')->where('id', $sectionId)->value('name') : null;
-        $designation = ($jobTitleId && Schema::hasTable('job_titles')) ? DB::table('job_titles')->where('id', $jobTitleId)->value('title') : null;
-        $jobCategory = ($jobCatId && Schema::hasTable('job_categories')) ? DB::table('job_categories')->where('id', $jobCatId)->value('category') : null;
-        $jobStatus   = ($employee->emp_status && Schema::hasTable('employment_statuses')) ? DB::table('employment_statuses')->where('id', $employee->emp_status)->value('emp_status') : null;
+        $designation = ($jobTitleId && Schema::hasTable('job_titles')) ? JobTitle::find($jobTitleId)?->title : null;
+        $jobCategory = ($jobCatId && Schema::hasTable('job_categories')) ? JobCategory::find($jobCatId)?->category : null;
+        $jobStatus   = ($employee->emp_status && Schema::hasTable('employment_statuses')) ? EmploymentStatus::find($employee->emp_status)?->emp_status : null;
 
         return compact('personal', 'contact', 'employment', 'company', 'location', 'department', 'section', 'designation', 'jobCategory', 'jobStatus');
     }
