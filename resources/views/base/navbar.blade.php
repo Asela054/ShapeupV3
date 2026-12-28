@@ -328,7 +328,8 @@
                                     <li><a href="{{ route('loans') }}">Loans</a></li>
                                     <li><a href="{{ route('loan_approval') }}">Loan Approval</a></li>
                                     <li><a href="{{ route('loan_settlement') }}">Loan Settlement</a></li>
-                                    <li><a href="{{ route('salary_advances') }}">Salary Advances</a></li>
+                                    <li><a href="{{ route('payroll.salary_advances') }}"
+                                            class="{{ request()->routeIs('payroll.salary_advances*') ? 'text-white fw-bold' : '' }}">Salary Advances</a></li>
                                     <li><a href="{{ route('salary_advance_approval') }}">Salary Advance Approval</a>
                                     </li>
                                     <li><a href="{{ route('salary_additions_deductions') }}">Salary Additions /
