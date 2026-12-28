@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Payroll\PolicyManagement\SalaryAdvanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/facilities', function () {
@@ -22,9 +23,29 @@ Route::get('/loan_settlement', function () {
     return view('payroll/policymanagement/loan_settlement');
 })->name('loan_settlement');
 
-Route::get('/salary_advances', function () {
-    return view('payroll/policymanagement/salary_advances');
-})->name('salary_advances');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/salary_advances', [SalaryAdvanceController::class, 'index'])->name('salary_advances');
+    Route::get('/salary_advances/data', [SalaryAdvanceController::class, 'data'])->name('payroll.salary_advances.data');
+    Route::get('/salary_advances/available-amount/{employee}', [SalaryAdvanceController::class, 'availableAmount'])
+        ->whereNumber('employee')
+        ->name('payroll.salary_advances.available_amount');
+    Route::post('/salary_advances', [SalaryAdvanceController::class, 'store'])->name('payroll.salary_advances.store');
+    Route::get('/salary_advances/{salaryAdvance}/edit', [SalaryAdvanceController::class, 'edit'])
+        ->whereNumber('salaryAdvance')
+        ->name('payroll.salary_advances.edit');
+    Route::put('/salary_advances/{salaryAdvance}', [SalaryAdvanceController::class, 'update'])
+        ->whereNumber('salaryAdvance')
+        ->name('payroll.salary_advances.update');
+    Route::get('/salary_advances/{salaryAdvance}/paid-details', [SalaryAdvanceController::class, 'paidDetails'])
+        ->whereNumber('salaryAdvance')
+        ->name('payroll.salary_advances.paid_details');
+    Route::post('/salary_advances/{salaryAdvance}/paid-details', [SalaryAdvanceController::class, 'updatePaidDetails'])
+        ->whereNumber('salaryAdvance')
+        ->name('payroll.salary_advances.update_paid_details');
+    Route::delete('/salary_advances/{salaryAdvance}', [SalaryAdvanceController::class, 'destroy'])
+        ->whereNumber('salaryAdvance')
+        ->name('payroll.salary_advances.destroy');
+});
 
 Route::get('/salary_advance_approval', function () {
     return view('payroll/policymanagement/salary_advance_approval');
