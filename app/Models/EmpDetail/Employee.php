@@ -52,6 +52,11 @@ class Employee extends Model
     {
         return $this->hasOne(EmployeeEmploymentDetail::class, 'emp_id', 'id');
     }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'emp_department', 'id');
+    }
  
     /**
      * employees.id → employee_leave_details.emp_id

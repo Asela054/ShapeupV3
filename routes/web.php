@@ -68,4 +68,5 @@ require __DIR__.'/payroll.php';
 require __DIR__.'/kpi.php';
 require __DIR__.'/reports.php';
 require __DIR__.'/activity_management.php';
+require __DIR__.'/user_account_summary.php';
 

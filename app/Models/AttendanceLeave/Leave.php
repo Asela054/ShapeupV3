@@ -2,7 +2,7 @@
 
 namespace App\Models\AttendanceLeave;
 
-use App\Models\EmployeeManagement\Employee;
+use App\Models\EmpDetail\Employee;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +46,11 @@ class Leave extends Model
     public function approve_by()
     {
         return $this->belongsTo(Employee::class, 'leave_approve_person', 'emp_id');
+    }
+
+    public function leaveType()
+    {
+        return $this->belongsTo(LeaveType::class, 'leave_type', 'id');
     }
 
     public function get_leave_days($emp_id, $month, $closedate)
